@@ -95,6 +95,18 @@
  */
 #define MOIRA_WITH_68010 true
 
+/* Set to false to leave out the 68000 instruction handlers.
+ *
+ * The 68000 core is about a quarter of the handler code. A host that never
+ * selects a 68000 model on Moira (for example, one that runs its 68000 CPUs
+ * on another emulator and keeps Moira for the 68010 and 68020) does not
+ * need it. With this option off, a 68000 model gets the 68010 jump table.
+ * Requires MOIRA_WITH_68010 and conflicts with MOIRA_68000_ONLY.
+ *
+ * Disable to save space.
+ */
+#define MOIRA_WITH_68000 true
+
 /* Enables Musashi compatibility mode.
  *
  * When set to true, Moira runs in a special mode designed for compatibility

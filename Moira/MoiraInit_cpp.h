@@ -171,13 +171,21 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
     Core cpuCore = core(cpuModel);
     Core dasmCore = core(dasmModel);
 
+#if !MOIRA_WITH_68000 && (!MOIRA_WITH_68010 || MOIRA_68000_ONLY)
+#error "MOIRA_WITH_68000 false requires MOIRA_WITH_68010 true and MOIRA_68000_ONLY false"
+#endif
+
 #if MOIRA_68000_ONLY
     // Only the 68000 handlers are compiled in (see MOIRA_68000_ONLY)
     (void)cpuCore; (void)dasmCore;
     createJumpTable<Core::C68000>(Model::M68000, true);
 #else
     // Register handlers based on the dasm model
+#if MOIRA_WITH_68000
     if (dasmCore == Core::C68000) createJumpTable<Core::C68000>(dasmModel, true);
+#else
+    if (dasmCore == Core::C68000) createJumpTable<Core::C68010>(Model::M68010, true);
+#endif
 #if MOIRA_WITH_68010
     if (dasmCore == Core::C68010) createJumpTable<Core::C68010>(dasmModel, true);
 #else
@@ -188,7 +196,11 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
     // If both models differ, overwrite the exec handlers
     if (cpuModel != dasmModel) {
 
+#if MOIRA_WITH_68000
         if (cpuCore == Core::C68000) createJumpTable<Core::C68000>(cpuModel, false);
+#else
+        if (cpuCore == Core::C68000) createJumpTable<Core::C68010>(Model::M68010, false);
+#endif
 #if MOIRA_WITH_68010
         if (cpuCore == Core::C68010) createJumpTable<Core::C68010>(cpuModel, false);
 #else
