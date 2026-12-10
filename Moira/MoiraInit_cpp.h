@@ -171,8 +171,8 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
     Core cpuCore = core(cpuModel);
     Core dasmCore = core(dasmModel);
 
-#if !MOIRA_WITH_68000 && (!MOIRA_WITH_68010 || MOIRA_68000_ONLY)
-#error "MOIRA_WITH_68000 false requires MOIRA_WITH_68010 true and MOIRA_68000_ONLY false"
+#if !MOIRA_WITH_68000 && MOIRA_68000_ONLY
+#error "MOIRA_WITH_68000 false conflicts with MOIRA_68000_ONLY"
 #endif
 
 #if MOIRA_68000_ONLY
@@ -180,34 +180,40 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
     (void)cpuCore; (void)dasmCore;
     createJumpTable<Core::C68000>(Model::M68000, true);
 #else
-    // Register handlers based on the dasm model
+    // A core left out (MOIRA_WITH_68000 / MOIRA_WITH_68010 false) gets the
+    // table of the nearest core that is compiled in: 68000 <-> 68010, and the
+    // 68020 when both are left out
+    auto table = [&](Core c, Model model, bool regDasm) {
+        switch (c) {
+            case Core::C68000:
 #if MOIRA_WITH_68000
-    if (dasmCore == Core::C68000) createJumpTable<Core::C68000>(dasmModel, true);
+                createJumpTable<Core::C68000>(model, regDasm);
+#elif MOIRA_WITH_68010
+                createJumpTable<Core::C68010>(Model::M68010, regDasm);
 #else
-    if (dasmCore == Core::C68000) createJumpTable<Core::C68010>(Model::M68010, true);
+                createJumpTable<Core::C68020>(Model::M68EC020, regDasm);
 #endif
+                break;
+            case Core::C68010:
 #if MOIRA_WITH_68010
-    if (dasmCore == Core::C68010) createJumpTable<Core::C68010>(dasmModel, true);
+                createJumpTable<Core::C68010>(model, regDasm);
+#elif MOIRA_WITH_68000
+                createJumpTable<Core::C68000>(Model::M68000, regDasm);
 #else
-    if (dasmCore == Core::C68010) createJumpTable<Core::C68000>(Model::M68000, true);
+                createJumpTable<Core::C68020>(Model::M68EC020, regDasm);
 #endif
-    if (dasmCore == Core::C68020) createJumpTable<Core::C68020>(dasmModel, true);
+                break;
+            default:
+                createJumpTable<Core::C68020>(model, regDasm);
+                break;
+        }
+    };
+
+    // Register handlers based on the dasm model
+    table(dasmCore, dasmModel, true);
 
     // If both models differ, overwrite the exec handlers
-    if (cpuModel != dasmModel) {
-
-#if MOIRA_WITH_68000
-        if (cpuCore == Core::C68000) createJumpTable<Core::C68000>(cpuModel, false);
-#else
-        if (cpuCore == Core::C68000) createJumpTable<Core::C68010>(Model::M68010, false);
-#endif
-#if MOIRA_WITH_68010
-        if (cpuCore == Core::C68010) createJumpTable<Core::C68010>(cpuModel, false);
-#else
-        if (cpuCore == Core::C68010) createJumpTable<Core::C68000>(Model::M68000, false);
-#endif
-        if (cpuCore == Core::C68020) createJumpTable<Core::C68020>(cpuModel, false);
-    }
+    if (cpuModel != dasmModel) table(cpuCore, cpuModel, false);
 #endif
 }
 

@@ -89,7 +89,7 @@
  * The 68010 core is about a third of the handler code. A host that never
  * selects a 68010 model (for example, one that runs 68000 and 68020 CPUs)
  * does not need it. With this option off, a 68010 model gets the 68000
- * jump table.
+ * jump table, or the 68020 one if MOIRA_WITH_68000 is off too.
  *
  * Disable to save space.
  */
@@ -100,8 +100,9 @@
  * The 68000 core is about a quarter of the handler code. A host that never
  * selects a 68000 model on Moira (for example, one that runs its 68000 CPUs
  * on another emulator and keeps Moira for the 68010 and 68020) does not
- * need it. With this option off, a 68000 model gets the 68010 jump table.
- * Requires MOIRA_WITH_68010 and conflicts with MOIRA_68000_ONLY.
+ * need it. With this option off, a 68000 model gets the 68010 jump table,
+ * or the 68020 one if MOIRA_WITH_68010 is off too (a host that keeps Moira
+ * for the 68020 only). Conflicts with MOIRA_68000_ONLY.
  *
  * Disable to save space.
  */
