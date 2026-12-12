@@ -180,9 +180,9 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
     (void)cpuCore; (void)dasmCore;
     createJumpTable<Core::C68000>(Model::M68000, true);
 #else
-    // A core left out (MOIRA_WITH_68000 / MOIRA_WITH_68010 false) gets the
-    // table of the nearest core that is compiled in: 68000 <-> 68010, and the
-    // 68020 when both are left out
+    // A core left out (MOIRA_WITH_68000 / MOIRA_WITH_68010 / MOIRA_WITH_68020
+    // false) gets the table of the nearest core that is compiled in: 68000 <->
+    // 68010 <-> 68020. With all three left out, no table is built.
     auto table = [&](Core c, Model model, bool regDasm) {
         switch (c) {
             case Core::C68000:
@@ -190,7 +190,7 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
                 createJumpTable<Core::C68000>(model, regDasm);
 #elif MOIRA_WITH_68010
                 createJumpTable<Core::C68010>(Model::M68010, regDasm);
-#else
+#elif MOIRA_WITH_68020
                 createJumpTable<Core::C68020>(Model::M68EC020, regDasm);
 #endif
                 break;
@@ -199,14 +199,21 @@ Moira::createJumpTable(Model cpuModel, Model dasmModel)
                 createJumpTable<Core::C68010>(model, regDasm);
 #elif MOIRA_WITH_68000
                 createJumpTable<Core::C68000>(Model::M68000, regDasm);
-#else
+#elif MOIRA_WITH_68020
                 createJumpTable<Core::C68020>(Model::M68EC020, regDasm);
 #endif
                 break;
             default:
+#if MOIRA_WITH_68020
                 createJumpTable<Core::C68020>(model, regDasm);
+#elif MOIRA_WITH_68010
+                createJumpTable<Core::C68010>(Model::M68010, regDasm);
+#elif MOIRA_WITH_68000
+                createJumpTable<Core::C68000>(Model::M68000, regDasm);
+#endif
                 break;
         }
+        (void)model; (void)regDasm;
     };
 
     // Register handlers based on the dasm model

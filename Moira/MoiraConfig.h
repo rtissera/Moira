@@ -108,6 +108,22 @@
  */
 #define MOIRA_WITH_68000 true
 
+/* Set to false to leave out the 68020 instruction handlers.
+ *
+ * The 68020 core is the largest part of the handler code. A host that never
+ * selects a 68020 model on Moira does not need it. With this option off, a
+ * 68020 model gets the 68010 jump table, or the 68000 one if
+ * MOIRA_WITH_68010 is off too.
+ *
+ * With MOIRA_WITH_68000, MOIRA_WITH_68010 and MOIRA_WITH_68020 all off, no
+ * jump table is built: the host runs every model on another emulator and
+ * keeps Moira for its registers, reset and exception processing only.
+ * execute() and the disassembler must not be called then.
+ *
+ * Disable to save space.
+ */
+#define MOIRA_WITH_68020 true
+
 /* Enables Musashi compatibility mode.
  *
  * When set to true, Moira runs in a special mode designed for compatibility

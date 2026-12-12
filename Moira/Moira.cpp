@@ -30,8 +30,10 @@ using namespace Flag;
 
 Moira::Moira()
 {
+#if MOIRA_WITH_68000 || MOIRA_WITH_68010 || MOIRA_WITH_68020
     exec = new ExecPtr[65536];
     loop = new ExecPtr[65536];
+#endif
     if (MOIRA_BUILD_INSTR_INFO_TABLE) info = new InstrInfo[65536];
     if (MOIRA_ENABLE_DASM) dasm = new DasmPtr[65536];
 
